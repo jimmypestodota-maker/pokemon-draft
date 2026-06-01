@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<!-- saved from url=(0049)file:///C:/Users/casto/Downloads/index%20(6).html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pokémon Champions Draft League</title>
+
+<script src="./index_files/firebase-app-compat.js.download"></script>
+<script src="./index_files/firebase-database-compat.js.download"></script>
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff; --bg-secondary: #f5f5f4; --bg-tertiary: #eeece8;
+    --bg-info: #e6f1fb; --bg-success: #eaf3de; --bg-warning: #faeeda; --bg-danger: #fcebeb;
+    --text: #1a1a18; --text-secondary: #5f5e5a; --text-tertiary: #888780;
+    --text-info: #185fa5; --text-success: #3b6d11; --text-danger: #a32d2d; --text-warning: #854f0b;
+    --border: rgba(0,0,0,0.12); --border-secondary: rgba(0,0,0,0.22);
+    --border-info: rgba(24,95,165,0.35); --border-success: rgba(59,109,17,0.35);
+    --border-danger: rgba(163,45,45,0.35); --border-warning: rgba(133,79,11,0.35);
+    --radius: 8px; --radius-lg: 12px; --font: system-ui, -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c; --bg-secondary: #2a2a28; --bg-tertiary: #242422;
+      --bg-info: #042c53; --bg-success: #173404; --bg-warning: #412402; --bg-danger: #501313;
+      --text: #f0ede8; --text-secondary: #b4b2a9; --text-tertiary: #5f5e5a;
+      --text-info: #85b7eb; --text-success: #c0dd97; --text-danger: #f09595; --text-warning: #fac775;
+      --border: rgba(255,255,255,0.1); --border-secondary: rgba(255,255,255,0.2);
+      --border-info: rgba(133,183,235,0.3); --border-success: rgba(192,221,151,0.3);
+      --border-danger: rgba(240,149,149,0.3); --border-warning: rgba(250,199,117,0.3);
+    }
+  }
+
+  body { font-family: var(--font); background: var(--bg-tertiary); color: var(--text); min-height: 100vh; }
+  .app { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+  /* CONFIG */
+  #config-screen { max-width: 560px; margin: 3rem auto; padding: 0 1rem; }
+  .config-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; }
+  .config-card h1 { font-size: 20px; font-weight: 500; margin-bottom: .25rem; }
+  .config-card p { font-size: 14px; color: var(--text-secondary); margin-bottom: 1.5rem; }
+  .config-steps { display: flex; flex-direction: column; gap: 1.25rem; }
+  .step-label { font-size: 13px; color: var(--text-secondary); margin-bottom: 5px; font-weight: 500; }
+  .code-block { background: var(--bg-secondary); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 10px 12px; font-family: monospace; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+  textarea.config-input { width: 100%; height: 130px; font-family: monospace; font-size: 12px; resize: vertical; padding: 10px 12px; border-radius: var(--radius); border: 0.5px solid var(--border-secondary); background: var(--bg); color: var(--text); }
+  textarea.config-input:focus { outline: none; border-color: var(--text-info); box-shadow: 0 0 0 2px var(--bg-info); }
+  .config-error { font-size: 13px; color: var(--text-danger); padding: 8px 12px; background: var(--bg-danger); border-radius: var(--radius); border: 0.5px solid var(--border-danger); margin-top: 8px; }
+
+  /* HEADER */
+  #main-app { display: none; }
+  .header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .header h1 { font-size: 18px; font-weight: 500; }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #63a829; display: inline-block; animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+  .badge { font-size: 12px; padding: 3px 10px; border-radius: var(--radius); background: var(--bg-info); color: var(--text-info); }
+  .badge.success { background: var(--bg-success); color: var(--text-success); }
+  .sync-status { font-size: 12px; color: var(--text-tertiary); margin-left: auto; }
+
+  /* TABS */
+  .tab-row { display: flex; gap: 4px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .tab { padding: 6px 14px; font-size: 13px; border-radius: var(--radius); border: 0.5px solid var(--border); background: var(--bg); color: var(--text-secondary); cursor: pointer; transition: background .15s; }
+  .tab:hover { background: var(--bg-secondary); }
+  .tab.active { background: var(--bg-secondary); color: var(--text); border-color: var(--border-secondary); }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* CARDS / FORMS */
+  .section-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .section-title { font-size: 12px; font-weight: 500; color: var(--text-tertiary); margin-bottom: .75rem; text-transform: uppercase; letter-spacing: .05em; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 140px; }
+  .field label { font-size: 13px; color: var(--text-secondary); }
+  input[type=text], input[type=number], select { width: 100%; padding: 7px 10px; font-size: 14px; border-radius: var(--radius); border: 0.5px solid var(--border-secondary); background: var(--bg); color: var(--text); }
+  input:focus, select:focus { outline: none; border-color: var(--text-info); box-shadow: 0 0 0 2px var(--bg-info); }
+  button { padding: 7px 14px; font-size: 13px; border-radius: var(--radius); border: 0.5px solid var(--border-secondary); background: var(--bg); color: var(--text); cursor: pointer; white-space: nowrap; transition: background .15s; }
+  button:hover { background: var(--bg-secondary); }
+  button.primary { background: var(--bg-info); color: var(--text-info); border-color: var(--border-info); }
+  button.primary:hover { opacity: .9; }
+  button.ban-btn { background: var(--bg-warning); color: var(--text-warning); border-color: var(--border-warning); }
+  button.ban-btn:hover { opacity: .9; }
+  button.danger-btn { color: var(--text-danger); border-color: var(--border-danger); }
+  button.danger-btn:hover { background: var(--bg-danger); }
+
+  /* PLAYERS */
+  .players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap: 8px; margin-bottom: .75rem; }
+  .player-chip { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: var(--bg-secondary); border-radius: var(--radius); border: 0.5px solid var(--border); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .player-name { font-size: 13px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .player-del { background: none; border: none; color: var(--text-tertiary); cursor: pointer; font-size: 18px; line-height: 1; padding: 0; }
+  .player-del:hover { color: var(--text-danger); }
+
+  /* BANS */
+  .ban-search-row { display: flex; gap: 8px; align-items: flex-end; margin-bottom: .75rem; flex-wrap: wrap; }
+  .ban-search-row .field { flex: 2; min-width: 180px; }
+  .ban-search-row .field:nth-child(2) { flex: 3; min-width: 200px; }
+  .bans-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ban-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 4px 10px; border-radius: var(--radius); background: var(--bg-warning); color: var(--text-warning); border: 0.5px solid var(--border-warning); }
+  .ban-tag .unban { cursor: pointer; font-size: 15px; line-height: 1; color: var(--text-warning); opacity: .7; }
+  .ban-tag .unban:hover { opacity: 1; }
+  .ban-count { font-size: 12px; color: var(--text-tertiary); margin-bottom: .6rem; }
+
+  /* DRAFT */
+  .turn-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: var(--radius-lg); background: var(--bg-success); border: 0.5px solid var(--border-success); margin-bottom: 1rem; flex-wrap: wrap; }
+  .turn-bar .turn-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .turn-bar .turn-name { font-size: 15px; font-weight: 500; color: var(--text-success); }
+  .round-pill { font-size: 12px; color: var(--text-secondary); padding: 3px 10px; border-radius: var(--radius); border: 0.5px solid var(--border); background: var(--bg); margin-left: auto; }
+  .pick-area { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .pick-area .field:first-child { flex: 1; min-width: 160px; }
+  .pick-area .field:nth-child(2) { flex: 2; min-width: 200px; }
+  .complete-banner { padding: 12px 16px; background: var(--bg-success); border: 0.5px solid var(--border-success); border-radius: var(--radius-lg); color: var(--text-success); font-size: 14px; font-weight: 500; margin-bottom: 1rem; }
+
+  /* BOARD */
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 10px; }
+  .player-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: .9rem 1rem; }
+  .player-card.active-turn { border: 2px solid var(--border-success); }
+  .player-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: .6rem; }
+  .player-card-name { font-size: 14px; font-weight: 500; }
+  .pick-count { margin-left: auto; font-size: 12px; color: var(--text-secondary); }
+  .pokemon-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 3px 8px; border-radius: var(--radius); background: var(--bg-secondary); border: 0.5px solid var(--border); margin: 2px; }
+  .pokemon-tag .rm { cursor: pointer; color: var(--text-tertiary); font-size: 14px; line-height: 1; }
+  .pokemon-tag .rm:hover { color: var(--text-danger); }
+
+  /* HISTORY */
+  .history-list { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .history-item { font-size: 13px; padding: 6px 10px; border-radius: var(--radius); background: var(--bg-secondary); }
+  .history-item .pick-num { color: var(--text-tertiary); margin-right: 6px; font-size: 12px; }
+  .history-item.is-ban { background: var(--bg-warning); color: var(--text-warning); }
+  .history-item.is-ban .pick-num { color: var(--text-warning); opacity: .6; }
+
+  .empty { font-size: 13px; color: var(--text-tertiary); font-style: italic; }
+  .reset-area { padding-top: 1rem; border-top: 0.5px solid var(--border); margin-top: 1rem; }
+
+  @media (max-width: 500px) {
+    .pick-area, .ban-search-row { flex-direction: column; }
+    .pick-area .field, .ban-search-row .field { min-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CONFIG -->
+<div id="config-screen" style="display: none;">
+  <div class="config-card">
+    <h1>🏆 Pokémon Champions Draft</h1>
+    <p>Paste your Firebase config to get started. All draft state syncs live for everyone in the league.</p>
+    <div class="config-steps">
+      <div>
+        <div class="step-label">Step 1 — Create a Firebase project</div>
+        <div class="code-block">1. Go to console.firebase.google.com
+2. Click "Add project" → name it anything → Create
+3. Build → Realtime Database → Create Database → Test mode → Enable
+4. Project settings (gear) → Your apps → click &lt;/&gt; Web
+5. Register app → copy the firebaseConfig object</div>
+      </div>
+      <div>
+        <div class="step-label">Step 2 — Paste your Firebase config</div>
+        <textarea class="config-input" id="firebase-config-input" placeholder="Paste the firebaseConfig object here, e.g.:
+{
+  &quot;apiKey&quot;: &quot;AIza...&quot;,
+  &quot;authDomain&quot;: &quot;my-draft.firebaseapp.com&quot;,
+  &quot;databaseURL&quot;: &quot;https://my-draft-default-rtdb.firebaseio.com&quot;,
+  &quot;projectId&quot;: &quot;my-draft&quot;,
+  &quot;storageBucket&quot;: &quot;my-draft.appspot.com&quot;,
+  &quot;messagingSenderId&quot;: &quot;123456789&quot;,
+  &quot;appId&quot;: &quot;1:123:web:abc&quot;
+}"></textarea>
+        <div id="config-error" class="config-error" style="display:none"></div>
+      </div>
+      <div>
+        <div class="step-label">Step 3 — Connect</div>
+        <button class="primary" onclick="connectFirebase()" style="width:100%;padding:10px">Connect to Firebase →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app" style="display: block;">
+<div class="app">
+
+  <div class="header">
+    <h1>Pokémon Champions Draft League</h1>
+    <span class="live-dot" title="Live sync active"></span>
+    <span class="badge" id="status-badge">Setup</span>
+    <div class="sync-status" id="sync-status" style="color: rgb(99, 168, 41);">● Live</div>
+  </div>
+
+  <div class="tab-row">
+    <button class="tab active" onclick="switchTab(&#39;setup&#39;)">Setup</button>
+    <button class="tab" onclick="switchTab(&#39;bans&#39;)">Bans</button>
+    <button class="tab" onclick="switchTab(&#39;draft&#39;)">Draft</button>
+    <button class="tab" onclick="switchTab(&#39;board&#39;)">Board</button>
+    <button class="tab" onclick="switchTab(&#39;history&#39;)">History</button>
+  </div>
+
+  <!-- SETUP TAB -->
+  <div class="view active" id="view-setup">
+    <div class="section-card">
+      <div class="section-title">Add players</div>
+      <div class="row" style="margin-bottom:10px">
+        <div class="field"><label>Player name</label><input type="text" id="player-input" placeholder="e.g. Ash" onkeydown="if(event.key===&#39;Enter&#39;)addPlayer()"></div>
+        <div class="field" style="max-width:80px"><label>Color</label><input type="color" id="player-color" value="#7F77DD" style="height:36px;padding:2px 4px;cursor:pointer;width:100%"></div>
+        <button onclick="addPlayer()" style="align-self:flex-end">Add player</button>
+      </div>
+      <div class="players-grid" id="players-list"><p class="empty">No players yet.</p></div>
+    </div>
+    <div class="section-card">
+      <div class="section-title">Draft settings</div>
+      <div class="row" style="margin-bottom:1rem">
+        <div class="field"><label>Rounds (picks per player)</label><input type="number" id="rounds-input" value="6" min="1" max="20"></div>
+        <div class="field"><label>Draft order</label>
+          <select id="order-select">
+            <option value="snake">Snake (recommended)</option>
+            <option value="linear">Linear (same order each round)</option>
+          </select>
+        </div>
+      </div>
+      <button class="primary" onclick="startDraft()">Start draft →</button>
+    </div>
+    <div class="section-card">
+      <div class="section-title">Danger zone</div>
+      <div class="reset-area">
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:.75rem">Wipes all players, bans, picks, and draft state for everyone.</p>
+        <button class="danger-btn" onclick="resetAll()">Reset entire draft</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BANS TAB -->
+  <div class="view" id="view-bans">
+    <div class="section-card">
+      <div class="section-title">Ban Pokémon</div>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:.9rem">Banned Pokémon are removed from the draft pool before it starts. Bans can be added or removed at any time before the draft begins.</p>
+      <div class="ban-search-row">
+        <div class="field">
+          <label>Search</label>
+          <input type="text" id="ban-search" placeholder="Filter Pokémon…" oninput="filterBanList()">
+        </div>
+        <div class="field">
+          <label>Select Pokémon</label>
+          <select id="ban-select"><option value="Abomasnow">Abomasnow</option><option value="Absol">Absol</option><option value="Aegislash">Aegislash</option><option value="Aerodactyl">Aerodactyl</option><option value="Aggron">Aggron</option><option value="Alakazam">Alakazam</option><option value="Alcremie">Alcremie</option><option value="Altaria">Altaria</option><option value="Ampharos">Ampharos</option><option value="Appletun">Appletun</option><option value="Araquanid">Araquanid</option><option value="Arbok">Arbok</option><option value="Arcanine">Arcanine</option><option value="Archaludon">Archaludon</option><option value="Ariados">Ariados</option><option value="Armarouge">Armarouge</option><option value="Aromatisse">Aromatisse</option><option value="Audino">Audino</option><option value="Aurorus">Aurorus</option><option value="Avalugg">Avalugg</option><option value="Azumarill">Azumarill</option><option value="Banette">Banette</option><option value="Basculegion">Basculegion</option><option value="Bastiodon">Bastiodon</option><option value="Beartic">Beartic</option><option value="Beedrill">Beedrill</option><option value="Bellibolt">Bellibolt</option><option value="Blastoise">Blastoise</option><option value="Camerupt">Camerupt</option><option value="Castform">Castform</option><option value="Ceruledge">Ceruledge</option><option value="Chandelure">Chandelure</option><option value="Charizard">Charizard</option><option value="Chesnaught">Chesnaught</option><option value="Chimecho">Chimecho</option><option value="Clawitzer">Clawitzer</option><option value="Clefable">Clefable</option><option value="Cofagrigus">Cofagrigus</option><option value="Conkeldurr">Conkeldurr</option><option value="Corviknight">Corviknight</option><option value="Crabominable">Crabominable</option><option value="Decidueye">Decidueye</option><option value="Dedenne">Dedenne</option><option value="Delphox">Delphox</option><option value="Diggersby">Diggersby</option><option value="Ditto">Ditto</option><option value="Dragapult">Dragapult</option><option value="Dragonite">Dragonite</option><option value="Drampa">Drampa</option><option value="Emboar">Emboar</option><option value="Emolga">Emolga</option><option value="Empoleon">Empoleon</option><option value="Espathra">Espathra</option><option value="Espeon">Espeon</option><option value="Excadrill">Excadrill</option><option value="Farigiraf">Farigiraf</option><option value="Feraligatr">Feraligatr</option><option value="Flapple">Flapple</option><option value="Flareon">Flareon</option><option value="Floette">Floette</option><option value="Florges">Florges</option><option value="Forretress">Forretress</option><option value="Froslass">Froslass</option><option value="Furfrou">Furfrou</option><option value="Gallade">Gallade</option><option value="Garbodor">Garbodor</option><option value="Garchomp">Garchomp</option><option value="Gardevoir">Gardevoir</option><option value="Garganacl">Garganacl</option><option value="Gengar">Gengar</option><option value="Glaceon">Glaceon</option><option value="Glalie">Glalie</option><option value="Glimmora">Glimmora</option><option value="Gliscor">Gliscor</option><option value="Golurk">Golurk</option><option value="Goodra">Goodra</option><option value="Gourgeist">Gourgeist</option><option value="Greninja">Greninja</option><option value="Gyarados">Gyarados</option><option value="Hatterene">Hatterene</option><option value="Hawlucha">Hawlucha</option><option value="Heliolisk">Heliolisk</option><option value="Heracross">Heracross</option><option value="Hippowdon">Hippowdon</option><option value="Houndoom">Houndoom</option><option value="Hydrapple">Hydrapple</option><option value="Hydreigon">Hydreigon</option><option value="Incineroar">Incineroar</option><option value="Infernape">Infernape</option><option value="Jolteon">Jolteon</option><option value="Kangaskhan">Kangaskhan</option><option value="Kingambit">Kingambit</option><option value="Kleavor">Kleavor</option><option value="Klefki">Klefki</option><option value="Kommo-o">Kommo-o</option><option value="Krookodile">Krookodile</option><option value="Leafeon">Leafeon</option><option value="Liepard">Liepard</option><option value="Lopunny">Lopunny</option><option value="Lucario">Lucario</option><option value="Luxray">Luxray</option><option value="Lycanroc">Lycanroc</option><option value="Machamp">Machamp</option><option value="Mamoswine">Mamoswine</option><option value="Manectric">Manectric</option><option value="Maushold">Maushold</option><option value="Medicham">Medicham</option><option value="Meganium">Meganium</option><option value="Meowscarada">Meowscarada</option><option value="Meowstic">Meowstic</option><option value="Milotic">Milotic</option><option value="Mimikyu">Mimikyu</option><option value="Morpeko">Morpeko</option><option value="Mr. Rime">Mr. Rime</option><option value="Mudsdale">Mudsdale</option><option value="Ninetales">Ninetales</option><option value="Noivern">Noivern</option><option value="Oranguru">Oranguru</option><option value="Orthworm">Orthworm</option><option value="Palafin">Palafin</option><option value="Pangoro">Pangoro</option><option value="Passimian">Passimian</option><option value="Pelipper">Pelipper</option><option value="Pidgeot">Pidgeot</option><option value="Pikachu">Pikachu</option><option value="Pinsir">Pinsir</option><option value="Politoed">Politoed</option><option value="Polteageist">Polteageist</option><option value="Primarina">Primarina</option><option value="Quaquaval">Quaquaval</option><option value="Raichu">Raichu</option><option value="Rampardos">Rampardos</option><option value="Reuniclus">Reuniclus</option><option value="Rhyperior">Rhyperior</option><option value="Roserade">Roserade</option><option value="Rotom">Rotom</option><option value="Runerigus">Runerigus</option><option value="Sableye">Sableye</option><option value="Salazzle">Salazzle</option><option value="Samurott">Samurott</option><option value="Sandaconda">Sandaconda</option><option value="Scizor">Scizor</option><option value="Scovillain">Scovillain</option><option value="Serperior">Serperior</option><option value="Sharpedo">Sharpedo</option><option value="Simipour">Simipour</option><option value="Simisage">Simisage</option><option value="Simisear">Simisear</option><option value="Sinistcha">Sinistcha</option><option value="Skarmory">Skarmory</option><option value="Skeledirge">Skeledirge</option><option value="Slowbro">Slowbro</option><option value="Slowking">Slowking</option><option value="Slurpuff">Slurpuff</option><option value="Sneasler">Sneasler</option><option value="Snorlax">Snorlax</option><option value="Spiritomb">Spiritomb</option><option value="Starmie">Starmie</option><option value="Steelix">Steelix</option><option value="Stunfisk">Stunfisk</option><option value="Sylveon">Sylveon</option><option value="Talonflame">Talonflame</option><option value="Tauros">Tauros</option><option value="Tinkaton">Tinkaton</option><option value="Torkoal">Torkoal</option><option value="Torterra">Torterra</option><option value="Toucannon">Toucannon</option><option value="Toxapex">Toxapex</option><option value="Toxicroak">Toxicroak</option><option value="Trevenant">Trevenant</option><option value="Tsareena">Tsareena</option><option value="Typhlosion">Typhlosion</option><option value="Tyranitar">Tyranitar</option><option value="Tyrantrum">Tyrantrum</option><option value="Umbreon">Umbreon</option><option value="Vanilluxe">Vanilluxe</option><option value="Vaporeon">Vaporeon</option><option value="Venusaur">Venusaur</option><option value="Victreebel">Victreebel</option><option value="Vivillon">Vivillon</option><option value="Volcarona">Volcarona</option><option value="Watchog">Watchog</option><option value="Weavile">Weavile</option><option value="Whimsicott">Whimsicott</option><option value="Wyrdeer">Wyrdeer</option><option value="Zoroark">Zoroark</option></select>
+        </div>
+        <button class="ban-btn" onclick="banPokemon()">Ban</button>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-title">Banned Pokémon</div>
+      <p class="ban-count" id="ban-count">0 Pokémon banned</p>
+      <div class="bans-grid" id="bans-grid"><p class="empty">No bans yet.</p></div>
+    </div>
+  </div>
+
+  <!-- DRAFT TAB -->
+  <div class="view" id="view-draft">
+    <div id="complete-banner" class="complete-banner" style="display:none">🏆 Draft complete! All picks have been made.</div>
+    <div id="turn-bar" class="turn-bar" style="display: none;">
+      <div class="turn-dot" id="turn-dot" style="background: rgb(120, 221, 154);"></div>
+      <span class="turn-name" id="turn-name">Jimmy's turn</span>
+      <span class="round-pill" id="round-pill">Round 2</span>
+    </div>
+    <div class="section-card">
+      <div class="section-title">Make a pick</div>
+      <div class="pick-area">
+        <div class="field">
+          <label>Search</label>
+          <input type="text" id="poke-search" placeholder="Filter Pokémon…" oninput="filterPokemon()">
+        </div>
+        <div class="field">
+          <label>Select Pokémon</label>
+          <select id="poke-select"><option disabled="">No Pokémon match</option></select>
+        </div>
+        <button class="primary" onclick="makePick()">Pick →</button>
+      </div>
+      <div style="margin-top:10px">
+        <button onclick="undoPick()" style="font-size:12px;color:var(--text-secondary)">↩ Undo last pick</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOARD TAB -->
+  <div class="view" id="view-board">
+    <div id="bans-summary" style="margin-bottom:1rem"></div>
+    <div class="board" id="board-grid"><p class="empty">Add players in Setup to see the board.</p></div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div class="view" id="view-history">
+    <div class="section-card">
+      <div class="section-title">Pick history</div>
+      <div class="history-list" id="history-list"><p class="empty">No picks yet.</p></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+const ALL_POKEMON = ["Abomasnow","Absol","Aegislash","Aerodactyl","Aggron","Alakazam","Alcremie","Altaria","Ampharos","Appletun","Araquanid","Arbok","Arcanine","Archaludon","Ariados","Armarouge","Aromatisse","Audino","Aurorus","Avalugg","Azumarill","Banette","Basculegion","Bastiodon","Beartic","Beedrill","Bellibolt","Blastoise","Camerupt","Castform","Ceruledge","Chandelure","Charizard","Chesnaught","Chimecho","Clawitzer","Clefable","Cofagrigus","Conkeldurr","Corviknight","Crabominable","Decidueye","Dedenne","Delphox","Diggersby","Ditto","Dragapult","Dragonite","Drampa","Emboar","Emolga","Empoleon","Espathra","Espeon","Excadrill","Farigiraf","Feraligatr","Flapple","Flareon","Floette","Florges","Forretress","Froslass","Furfrou","Gallade","Garbodor","Garchomp","Gardevoir","Garganacl","Gengar","Glaceon","Glalie","Glimmora","Gliscor","Golurk","Goodra","Gourgeist","Greninja","Gyarados","Hatterene","Hawlucha","Heliolisk","Heracross","Hippowdon","Houndoom","Hydrapple","Hydreigon","Incineroar","Infernape","Jolteon","Kangaskhan","Kingambit","Kleavor","Klefki","Kommo-o","Krookodile","Leafeon","Liepard","Lopunny","Lucario","Luxray","Lycanroc","Machamp","Mamoswine","Manectric","Maushold","Medicham","Meganium","Meowscarada","Meowstic","Milotic","Mimikyu","Morpeko","Mr. Rime","Mudsdale","Ninetales","Noivern","Oranguru","Orthworm","Palafin","Pangoro","Passimian","Pelipper","Pidgeot","Pikachu","Pinsir","Politoed","Polteageist","Primarina","Quaquaval","Raichu","Rampardos","Reuniclus","Rhyperior","Roserade","Rotom","Runerigus","Sableye","Salazzle","Samurott","Sandaconda","Scizor","Scovillain","Serperior","Sharpedo","Simipour","Simisage","Simisear","Sinistcha","Skarmory","Skeledirge","Slowbro","Slowking","Slurpuff","Sneasler","Snorlax","Spiritomb","Starmie","Steelix","Stunfisk","Sylveon","Talonflame","Tauros","Tinkaton","Torkoal","Torterra","Toucannon","Toxapex","Toxicroak","Trevenant","Tsareena","Typhlosion","Tyranitar","Tyrantrum","Umbreon","Vanilluxe","Vaporeon","Venusaur","Victreebel","Vivillon","Volcarona","Watchog","Weavile","Whimsicott","Wyrdeer","Zoroark"];
+
+let db = null, draftRef = null, isListening = false;
+let state = { players: [], bans: [], draft: { active: false, order: [], pickIndex: 0, rounds: 6, picks: [], available: [] } };
+
+// ── Firebase ──
+function connectFirebase() {
+  const raw = document.getElementById('firebase-config-input').value.trim();
+  const errEl = document.getElementById('config-error');
+  errEl.style.display = 'none';
+  let cfg;
+  try {
+    // Strip "const firebaseConfig = " wrapper and trailing semicolon
+    let cleaned = raw.replace(/^[\s\S]*?({)/, '$1').replace(/;?\s*$/, '');
+    // Quote unquoted JS keys (e.g. apiKey: → "apiKey":)
+    cleaned = cleaned.replace(/([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)(\s*:)/g, '$1"$2"$3');
+    cfg = JSON.parse(cleaned);
+  } catch(e) {
+    errEl.textContent = 'Could not parse config — paste only the { ... } JSON object.';
+    errEl.style.display = 'block'; return;
+  }
+  if (!cfg.databaseURL) {
+    errEl.textContent = 'Missing "databaseURL" — enable Realtime Database in your Firebase project first.';
+    errEl.style.display = 'block'; return;
+  }
+  try {
+    const app = firebase.initializeApp(cfg);
+    db = firebase.database(app);
+    draftRef = db.ref('draft');
+    startListening();
+    document.getElementById('config-screen').style.display = 'none';
+    document.getElementById('main-app').style.display = 'block';
+  } catch(e) {
+    errEl.textContent = 'Firebase error: ' + e.message;
+    errEl.style.display = 'block';
+  }
+}
+
+function startListening() {
+  if (isListening) return;
+  isListening = true;
+  draftRef.on('value', snap => {
+    const data = snap.val();
+    if (data) {
+      state = data;
+      if (!state.players) state.players = [];
+      if (!state.bans) state.bans = [];
+      if (!state.draft) state.draft = { active: false, order: [], pickIndex: 0, rounds: 6, picks: [], available: [] };
+      if (!state.draft.available) state.draft.available = [];
+      if (!state.draft.picks) state.draft.picks = [];
+    }
+    renderAll();
+    document.getElementById('sync-status').textContent = '● Live';
+    document.getElementById('sync-status').style.color = '#63a829';
+  }, () => {
+    document.getElementById('sync-status').textContent = '✕ Disconnected';
+    document.getElementById('sync-status').style.color = 'var(--text-danger)';
+  });
+}
+
+function save() { if (draftRef) draftRef.set(state); }
+
+// ── Helpers ──
+function buildOrder(n, rounds, type) {
+  const o = [];
+  for (let r = 0; r < rounds; r++) {
+    const row = Array.from({ length: n }, (_, i) => i);
+    if (type === 'snake' && r % 2 === 1) row.reverse();
+    o.push(...row);
+  }
+  return o;
+}
+function currentPlayerIdx() { return state.draft.order[state.draft.pickIndex]; }
+function currentPlayer() { return state.players[currentPlayerIdx()]; }
+function unbannedPool() { return ALL_POKEMON.filter(p => !(state.bans || []).includes(p)); }
+
+// ── Setup ──
+function addPlayer() {
+  const n = document.getElementById('player-input').value.trim();
+  if (!n) return;
+  if (!state.players) state.players = [];
+  state.players.push({ name: n, color: document.getElementById('player-color').value, picks: [] });
+  document.getElementById('player-input').value = '';
+  save();
+}
+function removePlayer(i) { state.players.splice(i, 1); save(); }
+
+function startDraft() {
+  if (!state.players || state.players.length < 2) { alert('Add at least 2 players.'); return; }
+  const rounds = parseInt(document.getElementById('rounds-input').value) || 6;
+  const orderType = document.getElementById('order-select').value;
+  state.players.forEach(p => p.picks = []);
+  state.draft = {
+    active: true,
+    order: buildOrder(state.players.length, rounds, orderType),
+    pickIndex: 0, rounds, picks: [],
+    available: unbannedPool()
+  };
+  save();
+  switchTab('draft');
+}
+
+function resetAll() {
+  if (!confirm('Reset everything? This cannot be undone.')) return;
+  state = { players: [], bans: [], draft: { active: false, order: [], pickIndex: 0, rounds: 6, picks: [], available: [] } };
+  save();
+  switchTab('setup');
+}
+
+// ── Bans ──
+function banPokemon() {
+  if (state.draft.active) { alert('The draft has already started. Reset to change bans.'); return; }
+  const poke = document.getElementById('ban-select').value;
+  if (!poke) return;
+  if (!state.bans) state.bans = [];
+  if (state.bans.includes(poke)) return;
+  state.bans.push(poke);
+  state.bans.sort();
+  document.getElementById('ban-search').value = '';
+  save();
+}
+
+function unbanPokemon(name) {
+  if (state.draft.active) { alert('The draft has already started. Reset to change bans.'); return; }
+  state.bans = (state.bans || []).filter(b => b !== name);
+  save();
+}
+
+function filterBanList() {
+  buildBanSelect(document.getElementById('ban-search').value.toLowerCase());
+}
+
+function buildBanSelect(filter = '') {
+  const sel = document.getElementById('ban-select');
+  const prev = sel.value;
+  sel.innerHTML = '';
+  const available = ALL_POKEMON.filter(p => !(state.bans || []).includes(p) && (!filter || p.toLowerCase().includes(filter)));
+  if (!available.length) { sel.innerHTML = '<option disabled>No Pokémon match</option>'; return; }
+  available.forEach(p => {
+    const o = document.createElement('option');
+    o.value = p; o.textContent = p;
+    if (p === prev) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+// ── Draft picks ──
+function makePick() {
+  if (!state.draft.active || state.draft.pickIndex >= state.draft.order.length) return;
+  const poke = document.getElementById('poke-select').value;
+  if (!poke || !state.draft.available.includes(poke)) return;
+  const pi = currentPlayerIdx();
+  if (!state.players[pi].picks) state.players[pi].picks = [];
+  state.players[pi].picks.push(poke);
+  state.draft.available = state.draft.available.filter(x => x !== poke);
+  state.draft.picks.push({ player: state.players[pi].name, color: state.players[pi].color, pokemon: poke, pick: state.draft.pickIndex + 1 });
+  state.draft.pickIndex++;
+  document.getElementById('poke-search').value = '';
+  save();
+}
+
+function undoPick() {
+  if (!state.draft.active || state.draft.pickIndex === 0) return;
+  state.draft.pickIndex--;
+  const last = state.draft.picks.pop();
+  const pi = state.draft.order[state.draft.pickIndex];
+  state.players[pi].picks.pop();
+  state.draft.available.push(last.pokemon);
+  state.draft.available.sort();
+  document.getElementById('poke-search').value = '';
+  save();
+}
+
+function removePick(pi, ki) {
+  const poke = state.players[pi].picks[ki];
+  state.players[pi].picks.splice(ki, 1);
+  state.draft.available.push(poke);
+  state.draft.available.sort();
+  state.draft.picks = state.draft.picks.filter(p => !(p.player === state.players[pi].name && p.pokemon === poke));
+  save();
+}
+
+// ── Render ──
+function renderAll() {
+  renderSetup();
+  renderBans();
+  renderDraft();
+  renderBoard();
+  renderHistory();
+  updateBadge();
+}
+
+function renderSetup() {
+  const el = document.getElementById('players-list');
+  if (!state.players || !state.players.length) { el.innerHTML = '<p class="empty">No players yet.</p>'; return; }
+  el.innerHTML = state.players.map((p, i) => `
+    <div class="player-chip">
+      <div class="dot" style="background:${p.color}"></div>
+      <span class="player-name">${p.name}</span>
+      <button class="player-del" onclick="removePlayer(${i})">×</button>
+    </div>`).join('');
+}
+
+function renderBans() {
+  buildBanSelect(document.getElementById('ban-search').value.toLowerCase());
+  const bans = state.bans || [];
+  const isDraftActive = state.draft && state.draft.active;
+  document.getElementById('ban-count').textContent = bans.length + ' Pokémon banned' + (isDraftActive ? ' (draft in progress — reset to edit)' : '');
+  const grid = document.getElementById('bans-grid');
+  if (!bans.length) { grid.innerHTML = '<p class="empty">No bans yet.</p>'; return; }
+  grid.innerHTML = bans.map(b => `
+    <span class="ban-tag">
+      🚫 ${b}
+      <span class="unban" onclick="unbanPokemon('${b}')" title="Unban">×</span>
+    </span>`).join('');
+}
+
+function filterPokemon() { buildDraftSelect(document.getElementById('poke-search').value.toLowerCase()); }
+
+function buildDraftSelect(filter = '') {
+  const sel = document.getElementById('poke-select');
+  const prev = sel.value;
+  sel.innerHTML = '';
+  const avail = (state.draft.available || []).filter(p => !filter || p.toLowerCase().includes(filter));
+  if (!avail.length) { sel.innerHTML = '<option disabled>No Pokémon match</option>'; return; }
+  avail.forEach(p => {
+    const o = document.createElement('option');
+    o.value = p; o.textContent = p;
+    if (p === prev) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+function renderDraft() {
+  const done = !state.draft.active || state.draft.pickIndex >= (state.draft.order || []).length;
+  document.getElementById('complete-banner').style.display = (state.draft.active && done) ? 'block' : 'none';
+  document.getElementById('turn-bar').style.display = (state.draft.active && !done) ? 'flex' : 'none';
+  if (state.draft.active && !done) {
+    const cp = currentPlayer();
+    if (cp) {
+      document.getElementById('turn-dot').style.background = cp.color;
+      document.getElementById('turn-name').textContent = cp.name + "'s turn";
+      const round = Math.floor(state.draft.pickIndex / state.players.length) + 1;
+      document.getElementById('round-pill').textContent = 'Round ' + round;
+    }
+  }
+  buildDraftSelect(document.getElementById('poke-search').value.toLowerCase());
+}
+
+function renderBoard() {
+  // Bans summary
+  const bans = state.bans || [];
+  const bansSummary = document.getElementById('bans-summary');
+  if (bans.length) {
+    bansSummary.innerHTML = `<div class="section-card" style="border-color:var(--border-warning)">
+      <div class="section-title" style="color:var(--text-warning)">Banned Pokémon (${bans.length})</div>
+      <div class="bans-grid">${bans.map(b => `<span class="ban-tag">🚫 ${b}</span>`).join('')}</div>
+    </div>`;
+  } else {
+    bansSummary.innerHTML = '';
+  }
+
+  const grid = document.getElementById('board-grid');
+  if (!state.players || !state.players.length) { grid.innerHTML = '<p class="empty">Add players in Setup to see the board.</p>'; return; }
+  const cpIdx = (state.draft.active && state.draft.pickIndex < (state.draft.order || []).length) ? currentPlayerIdx() : -1;
+  grid.innerHTML = state.players.map((p, pi) => `
+    <div class="player-card ${pi === cpIdx ? 'active-turn' : ''}">
+      <div class="player-card-header">
+        <div class="dot" style="background:${p.color}"></div>
+        <span class="player-card-name">${p.name}</span>
+        <span class="pick-count">${(p.picks || []).length}/${state.draft.rounds || 6}</span>
+      </div>
+      <div>${(p.picks || []).length
+        ? (p.picks || []).map((pk, ki) => `<span class="pokemon-tag">${pk} <span class="rm" onclick="removePick(${pi},${ki})">×</span></span>`).join('')
+        : '<p class="empty">No picks yet</p>'
+      }</div>
+    </div>`).join('');
+}
+
+function renderHistory() {
+  const el = document.getElementById('history-list');
+  if (!state.draft.picks || !state.draft.picks.length) { el.innerHTML = '<p class="empty">No picks yet.</p>'; return; }
+  el.innerHTML = [...state.draft.picks].reverse().map(p => `
+    <div class="history-item">
+      <span class="pick-num">#${p.pick}</span>
+      <b style="color:${p.color}">${p.player}</b> picked <b>${p.pokemon}</b>
+    </div>`).join('');
+}
+
+function updateBadge() {
+  const badge = document.getElementById('status-badge');
+  if (!state.draft.active) { badge.textContent = 'Setup'; badge.className = 'badge'; return; }
+  const done = state.draft.pickIndex >= (state.draft.order || []).length;
+  badge.textContent = done ? 'Complete' : 'Drafting';
+  badge.className = done ? 'badge success' : 'badge';
+}
+
+function switchTab(t) {
+  const tabs = ['setup','bans','draft','board','history'];
+  document.querySelectorAll('.tab').forEach((el, i) => el.classList.toggle('active', tabs[i] === t));
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + t).classList.add('active');
+}
+
+// Init ban select
+buildBanSelect();
+</script>
+
+
+</body></html>
