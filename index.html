@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!-- saved from url=(0049)file:///C:/Users/casto/Downloads/index%20(6).html -->
-<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-
+<html lang="en">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pokémon Champions Draft League</title>
 
-<script src="./index_files/firebase-app-compat.js.download"></script>
-<script src="./index_files/firebase-database-compat.js.download"></script>
+<script src="https://www.gstatic.com/firebasejs/11.8.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.8.1/firebase-database-compat.js"></script>
 
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -141,7 +141,7 @@
 <body>
 
 <!-- CONFIG -->
-<div id="config-screen" style="display: none;">
+<div id="config-screen">
   <div class="config-card">
     <h1>🏆 Pokémon Champions Draft</h1>
     <p>Paste your Firebase config to get started. All draft state syncs live for everyone in the league.</p>
@@ -156,16 +156,16 @@
       </div>
       <div>
         <div class="step-label">Step 2 — Paste your Firebase config</div>
-        <textarea class="config-input" id="firebase-config-input" placeholder="Paste the firebaseConfig object here, e.g.:
+        <textarea class="config-input" id="firebase-config-input" placeholder='Paste the firebaseConfig object here, e.g.:
 {
-  &quot;apiKey&quot;: &quot;AIza...&quot;,
-  &quot;authDomain&quot;: &quot;my-draft.firebaseapp.com&quot;,
-  &quot;databaseURL&quot;: &quot;https://my-draft-default-rtdb.firebaseio.com&quot;,
-  &quot;projectId&quot;: &quot;my-draft&quot;,
-  &quot;storageBucket&quot;: &quot;my-draft.appspot.com&quot;,
-  &quot;messagingSenderId&quot;: &quot;123456789&quot;,
-  &quot;appId&quot;: &quot;1:123:web:abc&quot;
-}"></textarea>
+  "apiKey": "AIza...",
+  "authDomain": "my-draft.firebaseapp.com",
+  "databaseURL": "https://my-draft-default-rtdb.firebaseio.com",
+  "projectId": "my-draft",
+  "storageBucket": "my-draft.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123:web:abc"
+}'></textarea>
         <div id="config-error" class="config-error" style="display:none"></div>
       </div>
       <div>
@@ -177,22 +177,22 @@
 </div>
 
 <!-- MAIN APP -->
-<div id="main-app" style="display: block;">
+<div id="main-app">
 <div class="app">
 
   <div class="header">
     <h1>Pokémon Champions Draft League</h1>
     <span class="live-dot" title="Live sync active"></span>
     <span class="badge" id="status-badge">Setup</span>
-    <div class="sync-status" id="sync-status" style="color: rgb(99, 168, 41);">● Live</div>
+    <div class="sync-status" id="sync-status">Connecting…</div>
   </div>
 
   <div class="tab-row">
-    <button class="tab active" onclick="switchTab(&#39;setup&#39;)">Setup</button>
-    <button class="tab" onclick="switchTab(&#39;bans&#39;)">Bans</button>
-    <button class="tab" onclick="switchTab(&#39;draft&#39;)">Draft</button>
-    <button class="tab" onclick="switchTab(&#39;board&#39;)">Board</button>
-    <button class="tab" onclick="switchTab(&#39;history&#39;)">History</button>
+    <button class="tab active" onclick="switchTab('setup')">Setup</button>
+    <button class="tab" onclick="switchTab('bans')">Bans</button>
+    <button class="tab" onclick="switchTab('draft')">Draft</button>
+    <button class="tab" onclick="switchTab('board')">Board</button>
+    <button class="tab" onclick="switchTab('history')">History</button>
   </div>
 
   <!-- SETUP TAB -->
@@ -200,7 +200,7 @@
     <div class="section-card">
       <div class="section-title">Add players</div>
       <div class="row" style="margin-bottom:10px">
-        <div class="field"><label>Player name</label><input type="text" id="player-input" placeholder="e.g. Ash" onkeydown="if(event.key===&#39;Enter&#39;)addPlayer()"></div>
+        <div class="field"><label>Player name</label><input type="text" id="player-input" placeholder="e.g. Ash" onkeydown="if(event.key==='Enter')addPlayer()"></div>
         <div class="field" style="max-width:80px"><label>Color</label><input type="color" id="player-color" value="#7F77DD" style="height:36px;padding:2px 4px;cursor:pointer;width:100%"></div>
         <button onclick="addPlayer()" style="align-self:flex-end">Add player</button>
       </div>
@@ -240,7 +240,7 @@
         </div>
         <div class="field">
           <label>Select Pokémon</label>
-          <select id="ban-select"><option value="Abomasnow">Abomasnow</option><option value="Absol">Absol</option><option value="Aegislash">Aegislash</option><option value="Aerodactyl">Aerodactyl</option><option value="Aggron">Aggron</option><option value="Alakazam">Alakazam</option><option value="Alcremie">Alcremie</option><option value="Altaria">Altaria</option><option value="Ampharos">Ampharos</option><option value="Appletun">Appletun</option><option value="Araquanid">Araquanid</option><option value="Arbok">Arbok</option><option value="Arcanine">Arcanine</option><option value="Archaludon">Archaludon</option><option value="Ariados">Ariados</option><option value="Armarouge">Armarouge</option><option value="Aromatisse">Aromatisse</option><option value="Audino">Audino</option><option value="Aurorus">Aurorus</option><option value="Avalugg">Avalugg</option><option value="Azumarill">Azumarill</option><option value="Banette">Banette</option><option value="Basculegion">Basculegion</option><option value="Bastiodon">Bastiodon</option><option value="Beartic">Beartic</option><option value="Beedrill">Beedrill</option><option value="Bellibolt">Bellibolt</option><option value="Blastoise">Blastoise</option><option value="Camerupt">Camerupt</option><option value="Castform">Castform</option><option value="Ceruledge">Ceruledge</option><option value="Chandelure">Chandelure</option><option value="Charizard">Charizard</option><option value="Chesnaught">Chesnaught</option><option value="Chimecho">Chimecho</option><option value="Clawitzer">Clawitzer</option><option value="Clefable">Clefable</option><option value="Cofagrigus">Cofagrigus</option><option value="Conkeldurr">Conkeldurr</option><option value="Corviknight">Corviknight</option><option value="Crabominable">Crabominable</option><option value="Decidueye">Decidueye</option><option value="Dedenne">Dedenne</option><option value="Delphox">Delphox</option><option value="Diggersby">Diggersby</option><option value="Ditto">Ditto</option><option value="Dragapult">Dragapult</option><option value="Dragonite">Dragonite</option><option value="Drampa">Drampa</option><option value="Emboar">Emboar</option><option value="Emolga">Emolga</option><option value="Empoleon">Empoleon</option><option value="Espathra">Espathra</option><option value="Espeon">Espeon</option><option value="Excadrill">Excadrill</option><option value="Farigiraf">Farigiraf</option><option value="Feraligatr">Feraligatr</option><option value="Flapple">Flapple</option><option value="Flareon">Flareon</option><option value="Floette">Floette</option><option value="Florges">Florges</option><option value="Forretress">Forretress</option><option value="Froslass">Froslass</option><option value="Furfrou">Furfrou</option><option value="Gallade">Gallade</option><option value="Garbodor">Garbodor</option><option value="Garchomp">Garchomp</option><option value="Gardevoir">Gardevoir</option><option value="Garganacl">Garganacl</option><option value="Gengar">Gengar</option><option value="Glaceon">Glaceon</option><option value="Glalie">Glalie</option><option value="Glimmora">Glimmora</option><option value="Gliscor">Gliscor</option><option value="Golurk">Golurk</option><option value="Goodra">Goodra</option><option value="Gourgeist">Gourgeist</option><option value="Greninja">Greninja</option><option value="Gyarados">Gyarados</option><option value="Hatterene">Hatterene</option><option value="Hawlucha">Hawlucha</option><option value="Heliolisk">Heliolisk</option><option value="Heracross">Heracross</option><option value="Hippowdon">Hippowdon</option><option value="Houndoom">Houndoom</option><option value="Hydrapple">Hydrapple</option><option value="Hydreigon">Hydreigon</option><option value="Incineroar">Incineroar</option><option value="Infernape">Infernape</option><option value="Jolteon">Jolteon</option><option value="Kangaskhan">Kangaskhan</option><option value="Kingambit">Kingambit</option><option value="Kleavor">Kleavor</option><option value="Klefki">Klefki</option><option value="Kommo-o">Kommo-o</option><option value="Krookodile">Krookodile</option><option value="Leafeon">Leafeon</option><option value="Liepard">Liepard</option><option value="Lopunny">Lopunny</option><option value="Lucario">Lucario</option><option value="Luxray">Luxray</option><option value="Lycanroc">Lycanroc</option><option value="Machamp">Machamp</option><option value="Mamoswine">Mamoswine</option><option value="Manectric">Manectric</option><option value="Maushold">Maushold</option><option value="Medicham">Medicham</option><option value="Meganium">Meganium</option><option value="Meowscarada">Meowscarada</option><option value="Meowstic">Meowstic</option><option value="Milotic">Milotic</option><option value="Mimikyu">Mimikyu</option><option value="Morpeko">Morpeko</option><option value="Mr. Rime">Mr. Rime</option><option value="Mudsdale">Mudsdale</option><option value="Ninetales">Ninetales</option><option value="Noivern">Noivern</option><option value="Oranguru">Oranguru</option><option value="Orthworm">Orthworm</option><option value="Palafin">Palafin</option><option value="Pangoro">Pangoro</option><option value="Passimian">Passimian</option><option value="Pelipper">Pelipper</option><option value="Pidgeot">Pidgeot</option><option value="Pikachu">Pikachu</option><option value="Pinsir">Pinsir</option><option value="Politoed">Politoed</option><option value="Polteageist">Polteageist</option><option value="Primarina">Primarina</option><option value="Quaquaval">Quaquaval</option><option value="Raichu">Raichu</option><option value="Rampardos">Rampardos</option><option value="Reuniclus">Reuniclus</option><option value="Rhyperior">Rhyperior</option><option value="Roserade">Roserade</option><option value="Rotom">Rotom</option><option value="Runerigus">Runerigus</option><option value="Sableye">Sableye</option><option value="Salazzle">Salazzle</option><option value="Samurott">Samurott</option><option value="Sandaconda">Sandaconda</option><option value="Scizor">Scizor</option><option value="Scovillain">Scovillain</option><option value="Serperior">Serperior</option><option value="Sharpedo">Sharpedo</option><option value="Simipour">Simipour</option><option value="Simisage">Simisage</option><option value="Simisear">Simisear</option><option value="Sinistcha">Sinistcha</option><option value="Skarmory">Skarmory</option><option value="Skeledirge">Skeledirge</option><option value="Slowbro">Slowbro</option><option value="Slowking">Slowking</option><option value="Slurpuff">Slurpuff</option><option value="Sneasler">Sneasler</option><option value="Snorlax">Snorlax</option><option value="Spiritomb">Spiritomb</option><option value="Starmie">Starmie</option><option value="Steelix">Steelix</option><option value="Stunfisk">Stunfisk</option><option value="Sylveon">Sylveon</option><option value="Talonflame">Talonflame</option><option value="Tauros">Tauros</option><option value="Tinkaton">Tinkaton</option><option value="Torkoal">Torkoal</option><option value="Torterra">Torterra</option><option value="Toucannon">Toucannon</option><option value="Toxapex">Toxapex</option><option value="Toxicroak">Toxicroak</option><option value="Trevenant">Trevenant</option><option value="Tsareena">Tsareena</option><option value="Typhlosion">Typhlosion</option><option value="Tyranitar">Tyranitar</option><option value="Tyrantrum">Tyrantrum</option><option value="Umbreon">Umbreon</option><option value="Vanilluxe">Vanilluxe</option><option value="Vaporeon">Vaporeon</option><option value="Venusaur">Venusaur</option><option value="Victreebel">Victreebel</option><option value="Vivillon">Vivillon</option><option value="Volcarona">Volcarona</option><option value="Watchog">Watchog</option><option value="Weavile">Weavile</option><option value="Whimsicott">Whimsicott</option><option value="Wyrdeer">Wyrdeer</option><option value="Zoroark">Zoroark</option></select>
+          <select id="ban-select"></select>
         </div>
         <button class="ban-btn" onclick="banPokemon()">Ban</button>
       </div>
@@ -255,10 +255,10 @@
   <!-- DRAFT TAB -->
   <div class="view" id="view-draft">
     <div id="complete-banner" class="complete-banner" style="display:none">🏆 Draft complete! All picks have been made.</div>
-    <div id="turn-bar" class="turn-bar" style="display: none;">
-      <div class="turn-dot" id="turn-dot" style="background: rgb(120, 221, 154);"></div>
-      <span class="turn-name" id="turn-name">Jimmy's turn</span>
-      <span class="round-pill" id="round-pill">Round 2</span>
+    <div id="turn-bar" class="turn-bar">
+      <div class="turn-dot" id="turn-dot"></div>
+      <span class="turn-name" id="turn-name">—</span>
+      <span class="round-pill" id="round-pill">Round 1</span>
     </div>
     <div class="section-card">
       <div class="section-title">Make a pick</div>
@@ -269,7 +269,7 @@
         </div>
         <div class="field">
           <label>Select Pokémon</label>
-          <select id="poke-select"><option disabled="">No Pokémon match</option></select>
+          <select id="poke-select"></select>
         </div>
         <button class="primary" onclick="makePick()">Pick →</button>
       </div>
@@ -282,7 +282,7 @@
   <!-- BOARD TAB -->
   <div class="view" id="view-board">
     <div id="bans-summary" style="margin-bottom:1rem"></div>
-    <div class="board" id="board-grid"><p class="empty">Add players in Setup to see the board.</p></div>
+    <div class="board" id="board-grid"></div>
   </div>
 
   <!-- HISTORY TAB -->
@@ -297,6 +297,19 @@
 </div>
 
 <script>
+// ── Hardcode your Firebase config here to skip the setup screen ──
+// Replace null with your config object — everyone then connects automatically.
+// const FIREBASE_CONFIG = { apiKey: "AIza...", authDomain: "...", databaseURL: "https://...", projectId: "...", storageBucket: "...", messagingSenderId: "...", appId: "..." };
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCMeBxDhjG7xLy0L7wYAlJOxzdSf6Imae8",
+  authDomain: "pokemon-draft-8ffa8.firebaseapp.com",
+  databaseURL: "https://pokemon-draft-8ffa8-default-rtdb.firebaseio.com",
+  projectId: "pokemon-draft-8ffa8",
+  storageBucket: "pokemon-draft-8ffa8.firebasestorage.app",
+  messagingSenderId: "355140808479",
+  appId: "1:355140808479:web:c17590f3a817a443250a2a"
+};
+
 const ALL_POKEMON = ["Abomasnow","Absol","Aegislash","Aerodactyl","Aggron","Alakazam","Alcremie","Altaria","Ampharos","Appletun","Araquanid","Arbok","Arcanine","Archaludon","Ariados","Armarouge","Aromatisse","Audino","Aurorus","Avalugg","Azumarill","Banette","Basculegion","Bastiodon","Beartic","Beedrill","Bellibolt","Blastoise","Camerupt","Castform","Ceruledge","Chandelure","Charizard","Chesnaught","Chimecho","Clawitzer","Clefable","Cofagrigus","Conkeldurr","Corviknight","Crabominable","Decidueye","Dedenne","Delphox","Diggersby","Ditto","Dragapult","Dragonite","Drampa","Emboar","Emolga","Empoleon","Espathra","Espeon","Excadrill","Farigiraf","Feraligatr","Flapple","Flareon","Floette","Florges","Forretress","Froslass","Furfrou","Gallade","Garbodor","Garchomp","Gardevoir","Garganacl","Gengar","Glaceon","Glalie","Glimmora","Gliscor","Golurk","Goodra","Gourgeist","Greninja","Gyarados","Hatterene","Hawlucha","Heliolisk","Heracross","Hippowdon","Houndoom","Hydrapple","Hydreigon","Incineroar","Infernape","Jolteon","Kangaskhan","Kingambit","Kleavor","Klefki","Kommo-o","Krookodile","Leafeon","Liepard","Lopunny","Lucario","Luxray","Lycanroc","Machamp","Mamoswine","Manectric","Maushold","Medicham","Meganium","Meowscarada","Meowstic","Milotic","Mimikyu","Morpeko","Mr. Rime","Mudsdale","Ninetales","Noivern","Oranguru","Orthworm","Palafin","Pangoro","Passimian","Pelipper","Pidgeot","Pikachu","Pinsir","Politoed","Polteageist","Primarina","Quaquaval","Raichu","Rampardos","Reuniclus","Rhyperior","Roserade","Rotom","Runerigus","Sableye","Salazzle","Samurott","Sandaconda","Scizor","Scovillain","Serperior","Sharpedo","Simipour","Simisage","Simisear","Sinistcha","Skarmory","Skeledirge","Slowbro","Slowking","Slurpuff","Sneasler","Snorlax","Spiritomb","Starmie","Steelix","Stunfisk","Sylveon","Talonflame","Tauros","Tinkaton","Torkoal","Torterra","Toucannon","Toxapex","Toxicroak","Trevenant","Tsareena","Typhlosion","Tyranitar","Tyrantrum","Umbreon","Vanilluxe","Vaporeon","Venusaur","Victreebel","Vivillon","Volcarona","Watchog","Weavile","Whimsicott","Wyrdeer","Zoroark"];
 
 let db = null, draftRef = null, isListening = false;
@@ -603,7 +616,20 @@ function switchTab(t) {
 
 // Init ban select
 buildBanSelect();
+
+// Auto-connect if config is hardcoded
+if (FIREBASE_CONFIG) {
+  try {
+    const app = firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.database(app);
+    draftRef = db.ref('draft');
+    startListening();
+    document.getElementById('config-screen').style.display = 'none';
+    document.getElementById('main-app').style.display = 'block';
+  } catch(e) {
+    console.error('Auto-connect failed:', e);
+  }
+}
 </script>
-
-
-</body></html>
+</body>
+</html>
